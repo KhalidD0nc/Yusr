@@ -10,6 +10,5 @@
 2. [أدوات الـ Mock API](docs/02-mock-tools.md)
 3. [سيناريو الديمو](docs/03-demo-flow.md)
 4. [خطة البناء](docs/04-build-plan.md)
-5. [ربط الأدوات بالجلسة الصوتية](docs/05-voice-session-tools.md)
 
 [مرجع الفكرة السابق](https://claude.ai/artifact/WmfUKDnapLmPaS9r4NLZ2D)
