@@ -2,6 +2,8 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": [
+      "dom",
+      "dom.iterable",
       "esnext"
     ],
     "skipLibCheck": true,
@@ -18,14 +20,23 @@
         "./src/*"
       ]
     },
-    "types": [
-      "node"
-    ]
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "allowJs": true
   },
   "include": [
+    "next-env.d.ts",
     "src/**/*.ts",
     "tests/**/*.ts",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "next.config.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
