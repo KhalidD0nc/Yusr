@@ -1,0 +1,50 @@
+[
+  {
+    "id": "TEL-UM-ARR-05",
+    "displayName": "عمرة وصول",
+    "fullName": "عمرة وصول 7 يوم",
+    "tier": 1,
+    "dataGb": 8,
+    "unlimited": false,
+    "localMinutes": 100,
+    "flexMinutes": 0,
+    "sms": 200,
+    "socialGb": 0,
+    "validityDays": 7,
+    "priceSar": 39,
+    "simFormat": "eSIM",
+    "flexCountries": []
+  },
+  {
+    "id": "TEL-UM-FLEX-03",
+    "displayName": "عمرة فليكس",
+    "fullName": "عمرة فليكس 7 يوم",
+    "tier": 2,
+    "dataGb": 15,
+    "unlimited": false,
+    "localMinutes": 0,
+    "flexMinutes": 150,
+    "sms": 75,
+    "socialGb": 4,
+    "validityDays": 7,
+    "priceSar": 54,
+    "simFormat": "eSIM",
+    "flexCountries": ["ID", "MY", "PH"]
+  },
+  {
+    "id": "TEL-UM-OPEN-05",
+    "displayName": "عمرة نت مفتوح",
+    "fullName": "عمرة نت مفتوح واتصال 7 يوم",
+    "tier": 3,
+    "dataGb": null,
+    "unlimited": true,
+    "localMinutes": 160,
+    "flexMinutes": 0,
+    "sms": 200,
+    "socialGb": 0,
+    "validityDays": 7,
+    "priceSar": 89,
+    "simFormat": "eSIM",
+    "flexCountries": []
+  }
+]
