@@ -6,3 +6,12 @@ export type { Card, PlanSummary } from "./lib/tools/cards";
 export type { AgentResult } from "./lib/tools/types";
 export { runTool, toolDefinitions, TOOLS, type RunToolResult } from "./lib/tools/runner";
 export { confirmUpgrade, type ConfirmResult } from "./lib/upgrade/confirm";
+export {
+  createVoiceToolSession,
+  VoiceToolSession,
+  type VoiceFunctionToolCall,
+  type VoiceSessionEvent,
+  type VoiceToolExecution,
+  type VoiceToolMessage,
+  type VoiceToolSessionOptions,
+} from "./lib/voice/session";
