@@ -12,3 +12,14 @@
 4. [خطة البناء](docs/04-build-plan.md)
 
 [مرجع الفكرة السابق](https://claude.ai/artifact/WmfUKDnapLmPaS9r4NLZ2D)
+
+## Website UI
+
+The Soob website and Yusr voice widget are kept separately in [`ui/`](ui/). The agent tools and voice-session integration remain under `src/`.
+
+To run the UI locally:
+
+```bash
+cd ui
+python3 -m http.server 3000
+```

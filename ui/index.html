@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7c3aed" />
+    <meta name="description" content="Compare and buy mobile plans in Saudi Arabia with Soob and the Yusr voice assistant." />
+    <title>Compare mobile and telecom plans in Saudi Arabia | Soob</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="nav-shell">
+        <a class="brand" href="#" aria-label="Soob home"><img src="assets/soob-logo.png" alt="Soob logo" /></a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <a href="#">Home</a>
+          <a class="active" href="#plans">Browse</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="lang-button" type="button">العربية <span>🌐</span></button>
+          <a class="app-button" href="#download">Download app</a>
+          <a class="join-button" href="#">Join Soob <span class="user-icon">♙</span></a>
+        </div>
+        <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" id="plans">
+        <div class="hero-glow glow-one"></div><div class="hero-glow glow-two"></div>
+        <div class="hero-content">
+          <span class="hero-kicker">Every plan in one place</span>
+          <h1>Compare and buy telecom plans<br />in Saudi Arabia, all in one place</h1>
+          <p>Explore more than 112 plans from 8 providers. Compare data, calls, validity and price, then choose the plan that fits you.</p>
+          <label class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+            <input type="search" id="plan-search" placeholder="Search plans, providers or vouchers..." autocomplete="off" />
+            <kbd>⌘ K</kbd>
+          </label>
+        </div>
+      </section>
+
+      <section class="plans-area">
+        <div class="content-shell">
+          <aside class="filters" aria-label="Filter plans">
+            <div class="filter-head"><h2>Filters</h2><button type="button" id="reset-filters">Clear all</button></div>
+            <div class="filter-group">
+              <h3>All operators</h3>
+              <div class="operator-grid">
+                <button class="operator active" data-provider="all"><span class="all-mark">All</span></button>
+                <button class="operator" data-provider="salam"><img src="assets/salam.png" alt="Salam Mobile" /><span>Salam</span></button>
+                <button class="operator" data-provider="redbull"><img src="assets/redbull.png" alt="Red Bull Mobile" /><span>Red Bull</span></button>
+                <button class="operator" data-provider="jawwy"><img src="assets/jawwy.jpg" alt="Jawwy" /><span>Jawwy</span></button>
+                <button class="operator" data-provider="mobily"><img src="assets/mobily.png" alt="Mobily" /><span>Mobily</span></button>
+                <button class="operator" data-provider="stc"><img src="assets/stc.png" alt="STC" /><span>STC</span></button>
+                <button class="operator" data-provider="virgin"><img src="assets/virgin.png" alt="Virgin Mobile" /><span>Virgin</span></button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <h3>Plan type</h3>
+              <div class="filter-pills" data-filter="type">
+                <button class="active">All</button><button>Prepaid</button><button>Postpaid</button><button>Data only</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <h3>SIM type</h3>
+              <div class="filter-pills" data-filter="sim">
+                <button class="active">All</button><button>eSIM</button><button>SIM</button>
+              </div>
+            </div>
+            <div class="filter-group">
+              <div class="range-title"><h3>Price range</h3><span>SAR 0 - 1000+</span></div>
+              <input class="price-range" type="range" min="0" max="1000" value="1000" aria-label="Maximum price" />
+              <div class="range-labels"><span>SAR 0</span><span>SAR 1000+</span></div>
+            </div>
+            <div class="filter-group">
+              <h3>Data</h3>
+              <div class="filter-pills compact"><button class="active">Any</button><button>5+ GB</button><button>20+ GB</button><button>Unlimited</button></div>
+            </div>
+          </aside>
+
+          <div class="results">
+            <div class="results-toolbar">
+              <div><h2>Plans for you</h2><span id="result-count">Showing 6 of 112 plans</span></div>
+              <button class="mobile-filter" type="button">☷ Filters</button>
+              <label>Sort <select><option>Best value</option><option>Lowest price</option><option>Most data</option></select></label>
+            </div>
+
+            <div class="plan-grid">
+              <article class="plan-card" data-provider="redbull" data-name="Mazaji Smart">
+                <div class="provider-row"><div><img src="assets/redbull.png" alt="Red Bull Mobile" /><span>Red Bull Mobile</span></div><span class="plan-type">Prepaid</span></div>
+                <div class="card-title"><h3>Mazaji Smart</h3><span class="discount">50% off</span></div>
+                <div class="price-row"><div><strong>43.13</strong><span>SAR</span><small>VAT included</small></div><s>SAR 86.25</s></div>
+                <div class="duration">4 weeks</div>
+                <div class="features"><div><span class="feature-symbol">◔</span><strong>25 GB</strong><small>Data</small></div><div><span class="feature-symbol">☎</span><strong>400</strong><small>Minutes</small></div><div><span class="feature-symbol">◌</span><strong>400</strong><small>SMS</small></div></div>
+                <div class="social"><span>∞</span><div><strong>Unlimited</strong><small>Social</small></div><div class="social-dots"><i></i><i></i><i></i><i></i></div></div>
+                <div class="card-actions"><button class="details">View details</button><button class="compare">+ Compare</button></div>
+              </article>
+
+              <article class="plan-card featured" data-provider="redbull" data-name="Mazaji 95">
+                <span class="top-pick">Most popular</span>
+                <div class="provider-row"><div><img src="assets/redbull.png" alt="Red Bull Mobile" /><span>Red Bull Mobile</span></div><span class="plan-type">Prepaid</span></div>
+                <div class="card-title"><h3>Mazaji 95</h3><span class="discount">50% off</span></div>
+                <div class="price-row"><div><strong>54.63</strong><span>SAR</span><small>VAT included</small></div><s>SAR 109.25</s></div>
+                <div class="duration">1 month</div>
+                <div class="features"><div><span class="feature-symbol">◔</span><strong>35 GB</strong><small>Data</small></div><div><span class="feature-symbol">☎</span><strong>800</strong><small>Minutes</small></div><div><span class="feature-symbol">◌</span><strong>800</strong><small>SMS</small></div></div>
+                <div class="social"><span>∞</span><div><strong>Unlimited</strong><small>Social</small></div><div class="social-dots"><i></i><i></i><i></i><i></i></div></div>
+                <div class="card-actions"><button class="details">View details</button><button class="compare">+ Compare</button></div>
+              </article>
+
+              <article class="plan-card" data-provider="salam" data-name="Solo 149">
+                <div class="provider-row"><div><img class="wide-logo" src="assets/salam.png" alt="Salam Mobile" /><span>Salam Mobile</span></div><span class="plan-type">Prepaid</span></div>
+                <div class="card-title"><h3>Solo 149</h3><span class="discount">50% off</span></div>
+                <div class="price-row"><div><strong>85.68</strong><span>SAR</span><small>VAT included</small></div><s>SAR 171.36</s></div>
+                <div class="duration">1 month</div>
+                <div class="features"><div><span class="feature-symbol">◔</span><strong>59 GB</strong><small>Data</small></div><div><span class="feature-symbol">☎</span><strong>Unlimited</strong><small>Minutes</small></div><div><span class="feature-symbol">◌</span><strong>Unlimited</strong><small>SMS</small></div></div>
+                <div class="social"><span>∞</span><div><strong>Unlimited</strong><small>Social</small></div><div class="social-dots"><i></i><i></i><i></i><i></i></div></div>
+                <div class="card-actions"><button class="details">View details</button><button class="compare">+ Compare</button></div>
+              </article>
+
+              <article class="plan-card" data-provider="virgin" data-name="Baqah 110">
+                <div class="provider-row"><div><img src="assets/virgin.png" alt="Virgin Mobile" /><span>Virgin Mobile</span></div><span class="plan-type">eSIM</span></div>
+                <div class="card-title"><h3>Baqah 110</h3><span class="discount">50% off</span></div>
+                <div class="price-row"><div><strong>63.25</strong><span>SAR</span><small>VAT included</small></div><s>SAR 126.5</s></div>
+                <div class="duration">4 weeks</div>
+                <div class="features"><div><span class="feature-symbol">◔</span><strong>45 GB</strong><small>Data</small></div><div><span class="feature-symbol">☎</span><strong>745</strong><small>Minutes</small></div><div><span class="feature-symbol">◌</span><strong>1490</strong><small>SMS</small></div></div>
+                <div class="social"><span>∞</span><div><strong>Unlimited</strong><small>Social</small></div><div class="social-dots"><i></i><i></i><i></i><i></i></div></div>
+                <div class="card-actions"><button class="details">View details</button><button class="compare">+ Compare</button></div>
+              </article>
+
+              <article class="plan-card" data-provider="mobily" data-name="Mobily 150">
+                <div class="provider-row"><div><img src="assets/mobily.png" alt="Mobily" /><span>Mobily</span></div><span class="plan-type">Postpaid</span></div>
+                <div class="card-title"><h3>Mobily 150</h3><span class="new-badge">New</span></div>
+                <div class="price-row"><div><strong>172.5</strong><span>SAR</span><small>VAT included</small></div></div>
+                <div class="duration">1 month</div>
+                <div class="features"><div><span class="feature-symbol">◔</span><strong>50 GB</strong><small>Data</small></div><div><span class="feature-symbol">☎</span><strong>Unlimited</strong><small>Minutes</small></div><div><span class="feature-symbol">◌</span><strong>Unlimited</strong><small>SMS</small></div></div>
+                <div class="social"><span>∞</span><div><strong>Unlimited</strong><small>Selected apps</small></div><div class="social-dots"><i></i><i></i><i></i><i></i></div></div>
+                <div class="card-actions"><button class="details">View details</button><button class="compare">+ Compare</button></div>
+              </article>
+
+              <article class="plan-card" data-provider="stc" data-name="Sawa Hero">
+                <div class="provider-row"><div><img src="assets/stc.png" alt="STC" /><span>STC</span></div><span class="plan-type">Prepaid</span></div>
+                <div class="card-title"><h3>Sawa Hero</h3><span class="new-badge">Featured</span></div>
+                <div class="price-row"><div><strong>200</strong><span>SAR</span><small>VAT included</small></div></div>
+                <div class="duration">4 weeks</div>
+                <div class="features"><div><span class="feature-symbol">◔</span><strong>Unlimited</strong><small>Data</small></div><div><span class="feature-symbol">☎</span><strong>Unlimited</strong><small>Minutes</small></div><div><span class="feature-symbol">◌</span><strong>Unlimited</strong><small>SMS</small></div></div>
+                <div class="social"><span>∞</span><div><strong>Unlimited</strong><small>Social</small></div><div class="social-dots"><i></i><i></i><i></i><i></i></div></div>
+                <div class="card-actions"><button class="details">View details</button><button class="compare">+ Compare</button></div>
+              </article>
+            </div>
+            <div class="no-results"><span>⌕</span><h3>No matching plans</h3><p>Try another search or remove some filters.</p></div>
+            <nav class="pagination" aria-label="Plan pages"><button disabled>‹</button><button class="active">1</button><button>2</button><button>3</button><button>4</button><button>…</button><button>10</button><button>›</button></nav>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-section">
+        <div><span>Need help choosing a plan?</span><strong>Yusr can help you compare by voice, in any language.</strong></div>
+        <button type="button" data-open-yusr>Talk to Yusr <span>✦</span></button>
+      </section>
+
+      <section class="faq-section">
+        <div class="faq-copy"><span>Before choosing a mobile plan</span><h2>Questions that help you choose well</h2><p>Short answers about the things that affect price and everyday use.</p></div>
+        <div class="faq-list">
+          <details open><summary>How do I compare mobile plans? <span>＋</span></summary><p>Compare data, calls, duration, price and renewal terms, then check network coverage.</p></details>
+          <details><summary>Which is better: prepaid or postpaid? <span>＋</span></summary><p>Prepaid gives you more spending control, while postpaid suits recurring monthly benefits.</p></details>
+          <details><summary>Can I find eSIM plans for Saudi Arabia? <span>＋</span></summary><p>Yes. Filter by eSIM and make sure your phone supports it.</p></details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer" id="download">
+      <div class="footer-top">
+        <div class="footer-brand"><img src="assets/soob-logo.png" alt="Soob logo" /><p>Find your perfect plan in seconds.</p></div>
+        <div><h3>Quick links</h3><a href="#">Home</a><a href="#plans">Browse plans</a><a href="#">Support</a></div>
+        <div><h3>Company</h3><a href="#">About us</a><a href="#">Privacy policy</a><a href="#">Contact us</a></div>
+        <div class="download-card"><span class="qr">▦</span><div><strong>Download the app</strong><small>Open your camera, point and scan.</small></div></div>
+      </div>
+      <div class="footer-bottom"><span>Easy Communication for Telecom and IT</span><span>Soob is an independent comparison platform. All trademarks belong to their owners.</span></div>
+    </footer>
+
+    <div class="yusr-widget" data-state="closed">
+      <div class="yusr-nudge"><span class="nudge-spark">✦</span><div><strong>Not sure which plan?</strong><small>Ask Yusr by voice</small></div><button type="button" class="nudge-close" aria-label="Close">×</button></div>
+      <button class="yusr-launcher" type="button" aria-label="Open Yusr assistant" aria-expanded="false"><span class="pulse p1"></span><span class="pulse p2"></span><svg class="mic-icon" viewBox="0 0 32 32"><rect x="11" y="4" width="10" height="16" rx="5"/><path d="M7.5 15.5a8.5 8.5 0 0 0 17 0M16 24v5M11 29h10"/></svg><span class="close-launcher">×</span><i class="online"></i></button>
+      <section class="yusr-panel" role="dialog" aria-labelledby="yusr-title" aria-hidden="true">
+        <header class="yusr-header"><div class="yusr-mark"><span>Y</span><i></i></div><div><strong id="yusr-title">Yusr</strong><small>Soob voice assistant</small></div><button class="panel-close" type="button" aria-label="Close">×</button></header>
+        <div class="yusr-body welcome-state">
+          <div class="orb-wrap"><span class="orb-ring r1"></span><span class="orb-ring r2"></span><div class="voice-orb small"><i class="mist m1"></i><i class="mist m2"></i></div></div>
+          <h2>How can I help?</h2>
+          <p>Speak naturally in any language.</p>
+          <div class="languages" aria-label="Supported languages">English <span>·</span> العربية <span>·</span> 中文 <span>·</span> 日本語 <span>·</span> اردو <span>·</span> + more</div>
+          <button class="start-voice" type="button" data-action="start"><svg viewBox="0 0 32 32"><rect x="11" y="4" width="10" height="16" rx="5"/><path d="M7.5 15.5a8.5 8.5 0 0 0 17 0M16 24v5"/></svg>Start talking</button>
+        </div>
+        <div class="yusr-body active-state" aria-live="polite">
+          <div class="live-status"><span></span><strong>Live</strong><time>00:00</time><i class="detected-language sr-only">Detecting language</i></div>
+          <div class="active-orb"><span class="orb-aura"></span><div class="voice-orb large"><i class="mist m1"></i><i class="mist m2"></i></div></div>
+          <h2 class="agent-status">I’m listening…</h2><p class="agent-caption">Speak naturally.</p>
+          <div class="voice-controls"><button type="button" data-action="mute" aria-pressed="false"><span><svg viewBox="0 0 32 32"><rect x="11" y="4" width="10" height="16" rx="5"/><path d="M7.5 15.5a8.5 8.5 0 0 0 17 0M16 24v5"/></svg></span><small>Mute</small></button><button class="end-voice" type="button" data-action="end"><span><svg viewBox="0 0 32 32"><path d="M6 19c5-5 15-5 20 0l-4 5-4-3h-4l-4 3z"/></svg></span><small>End</small></button><button type="button" data-action="keyboard"><span><svg viewBox="0 0 32 32"><path d="M5 8h22v16H5zM9 12h2m3 0h2m3 0h2m-12 4h2m3 0h2m3 0h2M10 20h12"/></svg></span><small>Keypad</small></button></div>
+        </div>
+      </section>
+    </div>
+    <div class="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
