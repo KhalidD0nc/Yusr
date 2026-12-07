@@ -5,7 +5,7 @@ import type { Plan } from "@/index";
 import { planName } from "../lib/i18n";
 import { useDemo } from "./DemoProvider";
 
-/** The three Telotim Umrah plans. "Get this eSIM" starts a verified demo order for that plan. */
+/** The three Umrah plans (Telotim dummy data, shown under Virgin Mobile). "Get this eSIM" starts a verified demo order for that plan. */
 export function PlanGrid({ plans }: { plans: readonly Plan[] }) {
   const { view, start, setOpen, toast } = useDemo();
   const [busy, setBusy] = useState<string | null>(null);
@@ -27,10 +27,8 @@ export function PlanGrid({ plans }: { plans: readonly Plan[] }) {
             {mine && <span className="top-pick">Your plan</span>}
             <div className="provider-row">
               <div>
-                <span className="provider-mark" aria-hidden>
-                  T
-                </span>
-                <span>Telotim</span>
+                <img className="provider-logo" src="/virgin.png" alt="" aria-hidden />
+                <span>Virgin Mobile</span>
               </div>
               <span className="plan-type">eSIM</span>
             </div>
