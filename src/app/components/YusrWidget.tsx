@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import type { Card, DemoView } from "@/index";
 import { ApiError, confirmUpgrade, postTurn, type HistoryItem } from "../lib/api";
 import { MAX_RECORDING_MS, usePlayer, useRecorder } from "../lib/audio";
-import { LANG_LABEL, LANG_NAME, LANGS, planName, SUGGESTIONS, toLang, turnErrorText, type Lang } from "../lib/i18n";
+import { LANG_NAME, LANGS, planName, SUGGESTIONS, toLang, turnErrorText, type Lang } from "../lib/i18n";
 import { useDemo } from "./DemoProvider";
 import { ResultCard } from "./ResultCard";
+import { VoiceAura, type VoicePhase } from "./VoiceAura";
 
-type Phase = "idle" | "listening" | "thinking" | "speaking";
 type Suggestion = keyof typeof SUGGESTIONS;
 
 interface Msg {
@@ -20,11 +20,11 @@ interface Msg {
   cards: Card[];
 }
 
-const STATUS: Record<Phase, [string, string]> = {
+const STATUS: Record<VoicePhase, [string, string]> = {
   idle: ["Tap the mic to talk", "Or type your question."],
-  listening: ["I’m listening…", "Tap the mic again when you’re done."],
-  thinking: ["One moment…", "Yusr is checking your account."],
-  speaking: ["Yusr is speaking", "Tap the mic to interrupt."],
+  listening: ["I’m listening…", "Tap Send when you’re done."],
+  thinking: ["One moment…", "I’m working on your answer."],
+  speaking: ["Yusr is speaking", "You can interrupt at any time."],
 };
 
 let nextId = 1;
@@ -43,7 +43,7 @@ function formatTime(s: number) {
 export function YusrWidget() {
   const { view, setView, open, setOpen, threadKey, toast } = useDemo();
   const [inCall, setInCall] = useState(false);
-  const [phase, setPhase] = useState<Phase>("idle");
+  const [phase, setPhase] = useState<VoicePhase>("idle");
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [pinned, setPinned] = useState<Lang | null>(null);
   const [detected, setDetected] = useState<string | null>(null);
@@ -62,6 +62,9 @@ export function YusrWidget() {
   const starting = useRef(false);
   const recTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     msgsRef.current = msgs;
@@ -107,12 +110,19 @@ export function YusrWidget() {
   }, [msgs, phase]);
 
   useEffect(() => {
+    if (open) closeRef.current?.focus();
+    else if (wasOpen.current) launcherRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [setOpen]);
+  }, [open, setOpen]);
 
   // Closing the panel drops a recording in progress.
   useEffect(() => {
@@ -268,53 +278,53 @@ export function YusrWidget() {
   const suggestionLang: Lang = pinned ?? "en";
   const suggestions = suggestionsFor(view);
   const [status, caption] = STATUS[phase];
-  const langLabel = pinned
-    ? `${LANG_NAME[pinned]} (set)`
-    : detected
-      ? `${(LANGS as readonly string[]).includes(detected) ? LANG_NAME[detected as Lang] : detected} (detected)`
-      : "Auto-detect";
+  const detectedName = detected && ((LANGS as readonly string[]).includes(detected) ? LANG_NAME[detected as Lang] : detected);
 
   return (
     <div className="yusr-widget" data-state={open ? "open" : "closed"}>
       {nudge && (
-        <div className="yusr-nudge" onClick={() => setOpen(true)}>
-          <span className="nudge-spark">✦</span>
-          <div>
-            <strong>Lost your eSIM QR code?</strong>
-            <small>Ask Yusr, in your language</small>
-          </div>
+        <div className="yusr-nudge">
           <button
             type="button"
-            className="nudge-close"
-            aria-label="Close"
-            onClick={(e) => {
-              e.stopPropagation();
+            className="nudge-open"
+            onClick={() => {
+              setOpen(true);
               setNudge(false);
             }}
           >
-            ×
+            Lost your eSIM QR code?
+          </button>
+          <button
+            type="button"
+            className="nudge-close"
+            aria-label="Dismiss eSIM QR prompt"
+            onClick={() => {
+              setNudge(false);
+              launcherRef.current?.focus();
+            }}
+          >
+            <CloseIcon />
           </button>
         </div>
       )}
 
       <button
+        ref={launcherRef}
         className="yusr-launcher"
         type="button"
         aria-label={open ? "Close Yusr" : "Open Yusr assistant"}
         aria-expanded={open}
+        aria-controls="yusr-panel"
         onClick={() => {
           setOpen(!open);
           setNudge(false);
         }}
       >
-        <span className="pulse p1" />
-        <span className="pulse p2" />
-        <MicIcon className="mic-icon" />
-        <span className="close-launcher">×</span>
-        <i className="online" />
+        {open ? <CloseIcon /> : <img src="/yusr-icon.svg" alt="" width="38" height="38" />}
       </button>
 
       <section
+        id="yusr-panel"
         className="yusr-panel"
         role="dialog"
         aria-labelledby="yusr-title"
@@ -323,16 +333,12 @@ export function YusrWidget() {
         data-call={inCall ? "active" : undefined}
       >
         <header className="yusr-header">
-          <div className="yusr-mark">
-            <span>Y</span>
-            <i />
-          </div>
-          <div>
-            <strong id="yusr-title">Yusr · يُسر</strong>
+          <div className="yusr-identity">
+            <img id="yusr-title" src="/yusr-logo.svg" alt="Yusr · يُسر" width="85" height="24" />
             <small>Soob voice assistant</small>
           </div>
-          <button className="panel-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
-            ×
+          <button ref={closeRef} className="panel-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
+            <CloseIcon />
           </button>
         </header>
 
@@ -340,45 +346,34 @@ export function YusrWidget() {
 
         {!inCall ? (
           <div className="yusr-body welcome-state">
-            <div className="orb-wrap">
-              <span className="orb-ring r1" />
-              <span className="orb-ring r2" />
-              <div className="voice-orb small">
-                <i className="mist m1" />
-                <i className="mist m2" />
-              </div>
-            </div>
             <h2>How can I help?</h2>
-            <p>Speak naturally, in your language.</p>
-            <LangChips pinned={pinned} onPin={setPinned} />
+            <p>Speak naturally in your language.</p>
             <button className="start-voice" type="button" onClick={startCall}>
               <MicIcon />
               Start talking
             </button>
             <button className="type-instead" type="button" onClick={typeInstead}>
-              or type your question
+              Type your question
             </button>
-            <Suggestions keys={suggestions} lang={suggestionLang} onPick={(t) => sendText(t, suggestionLang)} />
+            <div className="welcome-options">
+              <LanguageSelect pinned={pinned} onPin={setPinned} detectedName={detectedName} />
+              <Suggestions keys={suggestions} lang={suggestionLang} onPick={(t) => sendText(t, suggestionLang)} />
+            </div>
           </div>
         ) : (
           <div className="yusr-call" data-phase={phase}>
             <div className="call-top">
-              <div className="voice-orb mini">
-                <i className="mist m1" />
-                <i className="mist m2" />
-              </div>
+              <VoiceAura phase={phase} />
               <div className="call-status" aria-live="polite">
                 <strong>{status}</strong>
                 <small>{caption}</small>
               </div>
-              <div className="live-status">
-                <span />
-                <time>{formatTime(elapsed)}</time>
-              </div>
+              {phase === "listening" && (
+                <time className="recording-time" dateTime={`PT${elapsed}S`}>{formatTime(elapsed)}</time>
+              )}
             </div>
             <div className="call-lang">
-              <small>{langLabel}</small>
-              <LangChips pinned={pinned} onPin={setPinned} compact />
+              <LanguageSelect pinned={pinned} onPin={setPinned} detectedName={detectedName} />
             </div>
 
             <div className="thread" ref={threadRef}>
@@ -387,7 +382,7 @@ export function YusrWidget() {
                   keys={suggestions}
                   lang={suggestionLang}
                   onPick={(t) => sendText(t, suggestionLang)}
-                  label="Try saying"
+                  label="Try asking"
                 />
               )}
               {msgs.map((m) => (
@@ -408,20 +403,12 @@ export function YusrWidget() {
                   ))}
                 </div>
               ))}
-              {phase === "thinking" && (
-                <div className="msg assistant">
-                  <p className="bubble dots" aria-label="Yusr is thinking">
-                    <i />
-                    <i />
-                    <i />
-                  </p>
-                </div>
-              )}
             </div>
 
             {typing && (
               <form className="composer" onSubmit={onSubmit}>
                 <input
+                  aria-label="Type your question"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Type your question…"
@@ -430,34 +417,28 @@ export function YusrWidget() {
                   autoFocus
                 />
                 <button type="submit" disabled={!draft.trim() || phase === "thinking"} aria-label="Send">
-                  ➤
+                  <SendIcon />
                 </button>
               </form>
             )}
 
             <div className="voice-controls">
               <button type="button" aria-pressed={typing} onClick={() => setTyping(!typing)}>
-                <span>
-                  <KeyboardIcon />
-                </span>
-                <small>Type</small>
+                <KeyboardIcon />
+                Type
               </button>
               <button
                 type="button"
                 className="mic-button"
-                data-phase={phase}
                 disabled={phase === "thinking"}
                 onClick={onMic}
-                aria-label={phase === "listening" ? "Send" : "Talk"}
               >
-                <span>{phase === "listening" ? <SendIcon /> : <MicIcon />}</span>
-                <small>{phase === "listening" ? "Send" : phase === "speaking" ? "Interrupt" : "Talk"}</small>
+                {phase === "listening" ? <SendIcon /> : phase === "speaking" ? <InterruptIcon /> : <MicIcon />}
+                {phase === "listening" ? "Send" : phase === "speaking" ? "Interrupt" : "Talk"}
               </button>
-              <button className="end-voice" type="button" onClick={endCall}>
-                <span>
-                  <EndIcon />
-                </span>
-                <small>End</small>
+              <button type="button" onClick={endCall}>
+                <EndIcon />
+                End
               </button>
             </div>
           </div>
@@ -491,26 +472,30 @@ function KnownContext({ view }: { view: DemoView | null }) {
   );
 }
 
-function LangChips({
+function LanguageSelect({
   pinned,
   onPin,
-  compact,
+  detectedName,
 }: {
   pinned: Lang | null;
   onPin: (l: Lang | null) => void;
-  compact?: boolean;
+  detectedName: string | null;
 }) {
   return (
-    <div className={`lang-chips${compact ? " compact" : ""}`} role="group" aria-label="Language">
-      <button type="button" aria-pressed={pinned === null} onClick={() => onPin(null)}>
-        Auto
-      </button>
-      {LANGS.map((l) => (
-        <button key={l} type="button" lang={l} aria-pressed={pinned === l} onClick={() => onPin(l)}>
-          {LANG_LABEL[l]}
-        </button>
-      ))}
-    </div>
+    <label className="language-select">
+      <svg viewBox="0 0 32 32" aria-hidden>
+        <circle cx="16" cy="16" r="11" />
+        <ellipse cx="16" cy="16" rx="4.5" ry="11" />
+        <path d="M5 16h22" />
+      </svg>
+      <span>Language:</span>
+      <select value={pinned ?? ""} onChange={(e) => onPin(e.target.value ? toLang(e.target.value) : null)}>
+        <option value="">{detectedName ? `Auto-detect · ${detectedName}` : "Auto-detect"}</option>
+        {LANGS.map((lang) => (
+          <option key={lang} lang={lang} value={lang}>{LANG_NAME[lang]}</option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -518,7 +503,7 @@ function Suggestions({
   keys,
   lang,
   onPick,
-  label = "Or try",
+  label,
 }: {
   keys: Suggestion[];
   lang: Lang;
@@ -527,23 +512,32 @@ function Suggestions({
 }) {
   return (
     <div className="suggestions">
-      <small>{label}</small>
+      {label && <small>{label}</small>}
       {keys.map((k) => (
-        <button key={k} type="button" dir="auto" lang={lang} onClick={() => onPick(SUGGESTIONS[k][lang])}>
-          “{SUGGESTIONS[k][lang]}”
+        <button key={k} type="button" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} onClick={() => onPick(SUGGESTIONS[k][lang])}>
+          <span>{SUGGESTIONS[k][lang]}</span>
+          <SendIcon />
         </button>
       ))}
     </div>
   );
 }
 
-function MicIcon({ className }: { className?: string }) {
+function MicIcon() {
   return (
-    <svg className={className} viewBox="0 0 32 32" aria-hidden>
+    <svg viewBox="0 0 32 32" aria-hidden>
       <rect x="11" y="4" width="10" height="16" rx="5" />
       <path d="M7.5 15.5a8.5 8.5 0 0 0 17 0M16 24v5M11 29h10" />
     </svg>
   );
+}
+
+function CloseIcon() {
+  return <svg viewBox="0 0 32 32" aria-hidden><path d="m10 10 12 12m0-12L10 22" /></svg>;
+}
+
+function InterruptIcon() {
+  return <svg viewBox="0 0 32 32" aria-hidden><rect x="9" y="9" width="14" height="14" rx="2" /></svg>;
 }
 
 function SendIcon() {
