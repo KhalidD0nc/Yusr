@@ -90,13 +90,19 @@ export function useRecorder() {
 export function usePlayer() {
   const ctxRef = useRef<AudioContext | null>(null);
   const srcRef = useRef<AudioBufferSourceNode | null>(null);
+  const meterRef = useRef<{ node: AnalyserNode; samples: Float32Array<ArrayBuffer> } | null>(null);
 
   const unlock = useCallback(() => {
     if (!ctxRef.current) {
       const AC =
         window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
-      ctxRef.current = new AC();
+      const ctx = new AC();
+      const node = ctx.createAnalyser();
+      node.fftSize = 512;
+      node.connect(ctx.destination);
+      meterRef.current = { node, samples: new Float32Array(node.fftSize) };
+      ctxRef.current = ctx;
     }
     void ctxRef.current.resume().catch(() => {});
   }, []);
@@ -111,7 +117,18 @@ export function usePlayer() {
       } catch {
         /* already stopped */
       }
+      src.disconnect();
     }
+  }, []);
+
+  /** Read the amplitude of Yusr's outgoing audio, using the live playback graph. */
+  const readLevel = useCallback(() => {
+    const meter = meterRef.current;
+    if (!meter || !srcRef.current) return 0;
+    meter.node.getFloatTimeDomainData(meter.samples);
+    let sum = 0;
+    for (const sample of meter.samples) sum += sample * sample;
+    return Math.sqrt(sum / meter.samples.length);
   }, []);
 
   /** Resolves true once playback starts; calls onEnd when it finishes on its own. */
@@ -126,8 +143,9 @@ export function usePlayer() {
         if (ctx.state !== "running") await ctx.resume();
         const src = ctx.createBufferSource();
         src.buffer = buffer;
-        src.connect(ctx.destination);
+        src.connect(meterRef.current?.node ?? ctx.destination);
         src.onended = () => {
+          src.disconnect();
           if (srcRef.current === src) {
             srcRef.current = null;
             onEnd();
@@ -143,5 +161,5 @@ export function usePlayer() {
     [stop],
   );
 
-  return useMemo(() => ({ unlock, play, stop }), [unlock, play, stop]);
+  return useMemo(() => ({ unlock, play, stop, readLevel }), [unlock, play, stop, readLevel]);
 }

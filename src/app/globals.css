@@ -321,7 +321,7 @@ button:disabled { cursor: default; }
 .call-status { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .call-status strong { font-size: 15px; }
 .call-status small { color: var(--yusr-muted); font-size: 12px; }
-.voice-aura { flex: none; width: 44px; height: 44px; stroke-width: 2.6; }
+.voice-aura { flex: none; width: 44px; height: 44px; overflow: visible; }
 .yusr-call[data-view="voice"] .call-top {
   position: relative;
   flex: 1;
@@ -343,11 +343,37 @@ button:disabled { cursor: default; }
 .yusr-call[data-view="voice"] .call-status strong { font-size: 20px; }
 .yusr-call[data-view="voice"] .call-status small { font-size: 13px; }
 .yusr-call[data-view="voice"] .recording-time { position: absolute; inset-block-start: 12px; inset-inline-end: 20px; }
-.yusr-call[data-phase="idle"] .voice-aura { opacity: .55; }
-.yusr-call[data-phase="listening"] .voice-aura { animation: aura-breathe 3s ease-in-out infinite; }
-.yusr-call[data-phase="thinking"] .voice-aura { stroke-width: 3.6; animation: aura-breathe 2.2s ease-in-out infinite; }
-.yusr-call[data-phase="speaking"] .voice-aura { stroke-width: 4.6; animation: aura-breathe 1.35s ease-in-out infinite; }
-@keyframes aura-breathe { 50% { transform: scale(1.09) rotate(9deg); } }
+.aura-contour { stroke-width: 3.4; }
+.yusr-call[data-phase="idle"] .aura-contour { stroke-width: 2; opacity: .55; }
+.aura-listening-echo {
+  stroke: #a780e2;
+  stroke-width: 1.4;
+  opacity: .45;
+  transform: scale(1.13);
+  transform-origin: 50% 50%;
+  animation: aura-listen 2.25s ease-out infinite;
+}
+@keyframes aura-listen {
+  from { opacity: .62; transform: scale(1.02); }
+  to { opacity: 0; transform: scale(1.34); }
+}
+.yusr-call[data-phase="thinking"] .aura-contour { stroke-width: 2.6; opacity: .42; }
+.aura-thinking-arc {
+  stroke: var(--yusr-action);
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  transform-origin: 50% 50%;
+  animation: aura-think 1.35s linear infinite;
+}
+@keyframes aura-think { to { transform: rotate(1turn); } }
+.yusr-call[data-phase="speaking"] .aura-contour { stroke-width: 4.6; }
+.aura-speaking-echo {
+  stroke: #b491e7;
+  stroke-width: 1.5;
+  opacity: .62;
+  transform: scale(1.13);
+  transform-origin: 50% 50%;
+}
 .recording-time { display: flex; align-items: center; gap: 5px; color: var(--yusr-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .recording-time::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #b83245; }
 .thread {

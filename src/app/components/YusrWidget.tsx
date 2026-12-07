@@ -385,7 +385,7 @@ export function YusrWidget() {
         ) : (
           <div className="yusr-call" data-phase={phase} data-view={chatVisible ? "chat" : "voice"}>
             <div className="call-top">
-              <VoiceAura phase={phase} />
+              <VoiceAura phase={phase} active={open} readLevel={player.readLevel} />
               <div className="call-status" aria-live="polite">
                 <strong>{status}</strong>
                 <small>{caption}</small>
