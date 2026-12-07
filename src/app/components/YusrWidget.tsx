@@ -69,9 +69,12 @@ export function YusrWidget() {
   useEffect(() => {
     msgsRef.current = msgs;
   }, [msgs]);
-  useEffect(() => {
-    pinnedRef.current = pinned;
-  }, [pinned]);
+
+  const changeLanguage = useCallback((lang: Lang | null) => {
+    pinnedRef.current = lang;
+    setPinned(lang);
+    setDetected(null);
+  }, []);
 
   const clearRecTimer = () => {
     if (recTimer.current) clearTimeout(recTimer.current);
@@ -86,8 +89,8 @@ export function YusrWidget() {
     setMsgs([]);
     setQuotes({});
     setPhase("idle");
-    setDetected(null);
-  }, [recorder, player]);
+    changeLanguage(null);
+  }, [recorder, player, changeLanguage]);
 
   // A judge button or a plan purchase started a new scenario: the old conversation no longer applies.
   useEffect(() => {
@@ -158,7 +161,7 @@ export function YusrWidget() {
         ...(input.audio ? [{ id: nextId++, role: "user" as const, text: res.transcript, lang: replyLang, cards: [] }] : []),
         { id: nextId++, role: "assistant", text: res.reply, lang: replyLang, cards: res.cards },
       ]);
-      setDetected(res.lang);
+      if (!lang && !pinnedRef.current && res.lang) setDetected(res.lang);
       setView(res.view);
 
       if (res.audio) {
@@ -337,6 +340,7 @@ export function YusrWidget() {
             <img id="yusr-title" src="/yusr-logo.svg" alt="Yusr · يُسر" width="85" height="24" />
             <small>Soob voice assistant</small>
           </div>
+          {inCall && <LanguageSelect pinned={pinned} onChange={changeLanguage} detectedName={detectedName} />}
           <button ref={closeRef} className="panel-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
             <CloseIcon />
           </button>
@@ -356,7 +360,6 @@ export function YusrWidget() {
               Type your question
             </button>
             <div className="welcome-options">
-              <LanguageSelect pinned={pinned} onPin={setPinned} detectedName={detectedName} />
               <Suggestions keys={suggestions} lang={suggestionLang} onPick={(t) => sendText(t, suggestionLang)} />
             </div>
           </div>
@@ -372,10 +375,6 @@ export function YusrWidget() {
                 <time className="recording-time" dateTime={`PT${elapsed}S`}>{formatTime(elapsed)}</time>
               )}
             </div>
-            <div className="call-lang">
-              <LanguageSelect pinned={pinned} onPin={setPinned} detectedName={detectedName} />
-            </div>
-
             <div className="thread" ref={threadRef}>
               {msgs.length === 0 && phase !== "thinking" && (
                 <Suggestions
@@ -474,23 +473,22 @@ function KnownContext({ view }: { view: DemoView | null }) {
 
 function LanguageSelect({
   pinned,
-  onPin,
+  onChange,
   detectedName,
 }: {
   pinned: Lang | null;
-  onPin: (l: Lang | null) => void;
+  onChange: (lang: Lang | null) => void;
   detectedName: string | null;
 }) {
   return (
     <label className="language-select">
-      <svg viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="16" r="11" />
-        <ellipse cx="16" cy="16" rx="4.5" ry="11" />
-        <path d="M5 16h22" />
-      </svg>
-      <span>Language:</span>
-      <select value={pinned ?? ""} onChange={(e) => onPin(e.target.value ? toLang(e.target.value) : null)}>
-        <option value="">{detectedName ? `Auto-detect · ${detectedName}` : "Auto-detect"}</option>
+      <span aria-live="polite">{detectedName ?? "Language"}</span>
+      <select
+        aria-label={detectedName ? `Language, ${detectedName} detected` : "Language"}
+        value={pinned ?? ""}
+        onChange={(e) => onChange(e.target.value ? toLang(e.target.value) : null)}
+      >
+        <option value="">Auto-detect</option>
         {LANGS.map((lang) => (
           <option key={lang} lang={lang} value={lang}>{LANG_NAME[lang]}</option>
         ))}
