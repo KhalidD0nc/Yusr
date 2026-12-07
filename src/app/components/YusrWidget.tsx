@@ -342,7 +342,11 @@ export function YusrWidget() {
           setNudge(false);
         }}
       >
-        {open ? <CloseIcon /> : <img src="/yusr-icon.svg" alt="" width="38" height="38" />}
+        {open ? <CloseIcon /> : (
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M5 12v8M12 6v20M19 9v14M26 13v6" strokeWidth="3.5" />
+          </svg>
+        )}
       </button>
 
       <section

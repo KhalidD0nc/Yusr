@@ -173,15 +173,14 @@ button:disabled { cursor: default; }
   width: 52px;
   height: 52px;
   padding: 0;
-  border: 1px solid var(--yusr-line);
+  border: 1px solid #fff;
   border-radius: 50%;
-  color: var(--yusr-brand);
-  background: #fff;
+  color: #fff;
+  background: var(--yusr-action);
   box-shadow: 0 4px 12px #21162d29;
 }
-.yusr-launcher img { transform: translateY(3px); }
 .yusr-launcher svg { width: 24px; height: 24px; }
-.yusr-launcher:hover { background: var(--yusr-tint); }
+.yusr-launcher:hover { background: var(--yusr-brand); }
 .yusr-nudge {
   position: absolute;
   right: 62px;
