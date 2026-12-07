@@ -6,3 +6,5 @@ export type { Card, PlanSummary } from "./lib/tools/cards";
 export type { AgentResult } from "./lib/tools/types";
 export { runTool, toolDefinitions, TOOLS, type RunToolResult } from "./lib/tools/runner";
 export { confirmUpgrade, type ConfirmResult } from "./lib/upgrade/confirm";
+export { resolveScenario } from "./lib/domain/fixtures";
+export { buildView, type DemoView, type LineView, type OrderView } from "./lib/view";
