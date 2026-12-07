@@ -10,10 +10,6 @@ export default function Home() {
     <DemoProvider>
       <header className="site-header">
         <div className="nav-shell">
-          <a className="brand" href="#" aria-label="Soob home">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/soob-logo.png" alt="Soob logo" />
-          </a>
           <nav className="main-nav" aria-label="Main navigation">
             <a href="#">Home</a>
             <a className="active" href="#plans">
@@ -100,8 +96,6 @@ export default function Home() {
       <footer className="site-footer">
         <div className="footer-top">
           <div className="footer-brand">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/soob-logo.png" alt="Soob logo" />
             <p>Find your perfect plan in seconds.</p>
           </div>
           <div>

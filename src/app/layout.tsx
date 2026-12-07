@@ -11,7 +11,7 @@ const plex = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Umrah eSIM plans with Yusr | Soob",
+  title: "Umrah eSIM plans with Yusr",
   description: "Umrah eSIM plans with Yusr, a voice assistant that helps in your language. Demo for Telethon 2026.",
 };
 

@@ -32,8 +32,6 @@ button:disabled { cursor: default; }
 /* Header */
 .site-header { position: relative; z-index: 30; height: 64px; border-bottom: 1px solid rgba(229, 225, 240, .65); background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px); }
 .nav-shell { width: min(var(--max), calc(100% - 40px)); height: 100%; margin: auto; display: flex; align-items: center; }
-.brand { display: flex; margin-right: 42px; }
-.brand img { width: 64px; height: 32px; object-fit: contain; }
 .main-nav { display: flex; gap: 6px; padding: 4px; border-radius: 12px; background: #faf8ff; }
 .main-nav a { padding: 8px 22px; border-radius: 9px; color: #716b7f; font-size: 13px; font-weight: 600; }
 .main-nav a.active { color: var(--navy); background: #f2ecff; }
@@ -143,7 +141,6 @@ button:disabled { cursor: default; }
 .faq-list p { margin: 0; padding: 0 0 18px; color: #777; font-size: 13px; line-height: 1.8; }
 .site-footer { padding: 58px max(40px, calc((100% - var(--max)) / 2)) 20px; color: #fff; background: #100e2d; }
 .footer-top { display: grid; grid-template-columns: 1.2fr 1fr 1.4fr; gap: 50px; }
-.footer-brand img { width: 90px; filter: invert(1); }
 .footer-brand p, .footer-langs { color: #b9b5ce; font-size: 12px; line-height: 1.8; }
 .footer-top h3 { font-size: 14px; }
 .footer-top a { display: block; margin: 9px 0; color: #aaa6bd; font-size: 12px; }
@@ -510,8 +507,6 @@ button:disabled { cursor: default; }
 @media (max-width: 720px) {
   .site-header { height: 58px; }
   .nav-shell { width: calc(100% - 28px); }
-  .brand { margin-right: 0; }
-  .brand img { width: 55px; }
   .main-nav { display: none; }
   .hero { padding: 28px 0; }
   .hero-content { width: calc(100% - 30px); }
