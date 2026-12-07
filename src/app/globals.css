@@ -322,6 +322,27 @@ button:disabled { cursor: default; }
 .call-status strong { font-size: 15px; }
 .call-status small { color: var(--yusr-muted); font-size: 12px; }
 .voice-aura { flex: none; width: 44px; height: 44px; stroke-width: 2.6; }
+.yusr-call[data-view="voice"] .call-top {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: radial-gradient(ellipse at 50% 45%, #f7f0ff, transparent 72%);
+  text-align: center;
+}
+.yusr-call[data-view="voice"] .voice-aura {
+  flex: 0 1 152px;
+  width: min(48%, 152px);
+  min-height: 0;
+  height: 152px;
+}
+.yusr-call[data-view="voice"] .call-status { flex: none; gap: 2px; }
+.yusr-call[data-view="voice"] .call-status strong { font-size: 20px; }
+.yusr-call[data-view="voice"] .call-status small { font-size: 13px; }
+.yusr-call[data-view="voice"] .recording-time { position: absolute; inset-block-start: 12px; inset-inline-end: 20px; }
 .yusr-call[data-phase="idle"] .voice-aura { opacity: .55; }
 .yusr-call[data-phase="listening"] .voice-aura { animation: aura-breathe 3s ease-in-out infinite; }
 .yusr-call[data-phase="thinking"] .voice-aura { stroke-width: 3.6; animation: aura-breathe 2.2s ease-in-out infinite; }
@@ -339,6 +360,7 @@ button:disabled { cursor: default; }
   overflow-y: auto;
   background: #fcfbfd;
 }
+.thread[hidden] { display: none; }
 .msg { display: flex; flex-direction: column; gap: 8px; max-width: 92%; }
 .msg.user { align-self: flex-end; align-items: flex-end; }
 .msg.assistant { align-self: flex-start; width: 92%; }
@@ -351,6 +373,22 @@ button:disabled { cursor: default; }
 .composer input:focus { outline: 2px solid var(--yusr-action); outline-offset: 1px; }
 .composer button { display: grid; place-items: center; flex: none; width: 44px; border: 0; border-radius: 9px; color: #fff; background: var(--yusr-action); }
 .composer button:disabled { color: var(--yusr-muted); background: var(--yusr-tint); }
+
+.chat-toggle {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--yusr-brand);
+  background: none;
+  font-size: 13px;
+  font-weight: 650;
+}
+.chat-toggle:hover { background: var(--yusr-tint); }
 
 .voice-controls {
   display: grid;
@@ -373,7 +411,7 @@ button:disabled { cursor: default; }
   font-size: 13px;
   font-weight: 650;
 }
-.yusr-widget :is(.voice-controls, .composer, .start-voice, .suggestions) svg {
+.yusr-widget :is(.voice-controls, .chat-toggle, .composer, .start-voice, .suggestions) svg {
   width: 17px;
   height: 17px;
   fill: none;

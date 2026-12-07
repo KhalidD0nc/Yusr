@@ -47,6 +47,7 @@ export function YusrWidget() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [pinned, setPinned] = useState<Lang | null>(null);
   const [detected, setDetected] = useState<string | null>(null);
+  const [showChat, setShowChat] = useState(false);
   const [typing, setTyping] = useState(false);
   const [draft, setDraft] = useState("");
   const [nudge, setNudge] = useState(true);
@@ -65,6 +66,7 @@ export function YusrWidget() {
   const launcherRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
+  const chatVisible = showChat || typing;
 
   useEffect(() => {
     msgsRef.current = msgs;
@@ -89,6 +91,7 @@ export function YusrWidget() {
     setMsgs([]);
     setQuotes({});
     setPhase("idle");
+    setShowChat(false);
     changeLanguage(null);
   }, [recorder, player, changeLanguage]);
 
@@ -110,7 +113,7 @@ export function YusrWidget() {
   useEffect(() => {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [msgs, phase]);
+  }, [chatVisible, msgs, phase]);
 
   useEffect(() => {
     if (open) closeRef.current?.focus();
@@ -191,6 +194,8 @@ export function YusrWidget() {
   async function startListening() {
     if (starting.current) return;
     starting.current = true;
+    setShowChat(false);
+    setTyping(false);
     player.stop();
     try {
       const ok = await recorder.start();
@@ -245,7 +250,13 @@ export function YusrWidget() {
     }
     setInCall(true);
     setNudge(false);
+    setShowChat(true);
     void send({ text, lang });
+  }
+
+  function toggleChat() {
+    setShowChat(!chatVisible);
+    if (typing) setTyping(false);
   }
 
   function onSubmit(e: FormEvent) {
@@ -282,6 +293,14 @@ export function YusrWidget() {
   const suggestions = suggestionsFor(view);
   const [status, caption] = STATUS[phase];
   const detectedName = detected && ((LANGS as readonly string[]).includes(detected) ? LANG_NAME[detected as Lang] : detected);
+  const latestReply = msgs.at(-1);
+  const chatLabel = chatVisible
+    ? "Hide chat"
+    : latestReply?.cards.length
+      ? "View result in chat"
+      : latestReply?.role === "assistant" && phase === "idle"
+        ? "Read reply in chat"
+        : "Show chat";
 
   return (
     <div className="yusr-widget" data-state={open ? "open" : "closed"}>
@@ -364,7 +383,7 @@ export function YusrWidget() {
             </div>
           </div>
         ) : (
-          <div className="yusr-call" data-phase={phase}>
+          <div className="yusr-call" data-phase={phase} data-view={chatVisible ? "chat" : "voice"}>
             <div className="call-top">
               <VoiceAura phase={phase} />
               <div className="call-status" aria-live="polite">
@@ -375,7 +394,7 @@ export function YusrWidget() {
                 <time className="recording-time" dateTime={`PT${elapsed}S`}>{formatTime(elapsed)}</time>
               )}
             </div>
-            <div className="thread" ref={threadRef}>
+            <div id="yusr-thread" className="thread" ref={threadRef} hidden={!chatVisible}>
               {msgs.length === 0 && phase !== "thinking" && (
                 <Suggestions
                   keys={suggestions}
@@ -420,6 +439,17 @@ export function YusrWidget() {
                 </button>
               </form>
             )}
+
+            <button
+              type="button"
+              className="chat-toggle"
+              aria-expanded={chatVisible}
+              aria-controls="yusr-thread"
+              onClick={toggleChat}
+            >
+              <ChatIcon />
+              {chatLabel}
+            </button>
 
             <div className="voice-controls">
               <button type="button" aria-pressed={typing} onClick={() => setTyping(!typing)}>
@@ -558,6 +588,15 @@ function KeyboardIcon() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden>
       <path d="M5 8h22v16H5zM9 12h2m3 0h2m3 0h2m-12 4h2m3 0h2m3 0h2M10 20h12" />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden>
+      <path d="M7 6h18a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H13l-6 4v-4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z" />
+      <path d="M11 12h10m-10 5h7" />
     </svg>
   );
 }
