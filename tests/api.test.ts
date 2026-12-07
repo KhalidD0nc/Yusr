@@ -251,6 +251,14 @@ describe("POST /api/turn", () => {
     expect((await res.json()).error).toBe(code);
   });
 
+  it("audio over 4 MB is 413 before STT runs", async () => {
+    const big = new Blob([new Uint8Array(4 * 1024 * 1024 + 1)], { type: "audio/webm" });
+    const res = await turnRoute.POST(form({ audio: big }));
+    expect(res.status).toBe(413);
+    expect((await res.json()).error).toBe("AUDIO_TOO_LARGE");
+    expect(transcribe).not.toHaveBeenCalled();
+  });
+
   it("empty speech is 422", async () => {
     vi.mocked(transcribe).mockResolvedValue({ text: "", lang: null, langProbability: 0 });
     const res = await turnRoute.POST(form({ audio: new Blob(["x"]) }));

@@ -1,7 +1,8 @@
 import type { HistoryMessage } from "@/lib/agent/agent";
 import { guessLangFromText, normalizeLang } from "@/lib/voice/lang";
 
-export const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+/** Under Vercel's 4.5 MB request body limit, so an oversized clip gets AUDIO_TOO_LARGE, not a platform error. */
+export const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 export const MAX_TEXT_CHARS = 1000;
 const MAX_HISTORY = 10;
 const MAX_HISTORY_CHARS = 2000;

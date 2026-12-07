@@ -59,7 +59,7 @@ tests/          vitest: acceptance, agent, guardrails, api (routes with an in-me
 ## Request flow
 
 **`POST /api/turn`** (`runtime = "nodejs"`, `maxDuration = 60`)
-- Request: `multipart/form-data` with `audio` (Blob, max 10 MB) or `text` (max 1000 chars; wins if both are sent), optional `lang` (the UI's pinned language), and optional `history` (JSON `[{ role, content }]`; the browser keeps the history, and the server keeps the last 10 messages, each truncated to 2000 chars).
+- Request: `multipart/form-data` with `audio` (Blob, max 4 MB, under Vercel's 4.5 MB body limit; a 30 s recording is under 0.5 MB) or `text` (max 1000 chars; wins if both are sent), optional `lang` (the UI's pinned language), and optional `history` (JSON `[{ role, content }]`; the browser keeps the history, and the server keeps the last 10 messages, each truncated to 2000 chars).
 - Pipeline: Scribe STT (detects the language; a pinned `lang` is sent as `language_code` and wins) → `runAgent` (OpenRouter, at most 4 tool rounds, 20 s timeout per call) → save the session → TTS in that language. Typed text skips STT; its language is the pinned `lang`, else `guessLangFromText` (Arabic, Chinese and Turkish only), else null.
 - Response: `{ transcript, reply, lang, cards[], audio: base64 mp3 | null, view }`. A TTS failure still returns the text and cards with `audio: null`.
 - Errors: `{ error }` with `NO_AUDIO` 400 (no audio and no text), `AUDIO_TOO_LARGE` 413, `TEXT_TOO_LONG` 413, `NO_SPEECH` 422, `STT_FAILED` 502, `AGENT_FAILED` 502. The state is not saved when the agent fails.
