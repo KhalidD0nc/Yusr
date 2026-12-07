@@ -178,9 +178,31 @@ button:disabled { cursor: default; }
   color: #fff;
   background: var(--yusr-action);
   box-shadow: 0 4px 12px #21162d29;
+  transition: background-color .16s ease, transform .16s ease;
 }
 .yusr-launcher svg { width: 24px; height: 24px; }
 .yusr-launcher:hover { background: var(--yusr-brand); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .yusr-launcher[aria-expanded="false"]:active { transform: scale(.94); transition-duration: .08s; }
+  .launcher-wave path {
+    transform-origin: center;
+    animation: launcher-wave 1.2s ease-in-out infinite;
+  }
+  .launcher-wave path:nth-child(1) { animation-delay: -.6s; }
+  .launcher-wave path:nth-child(2) { animation-delay: -.4s; }
+  .launcher-wave path:nth-child(3) { animation-delay: -.2s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .yusr-launcher[aria-expanded="false"]:hover:not(:active) { transform: translateY(-2px); }
+}
+@keyframes launcher-wave {
+  0%, 100% { transform: scaleY(.7); }
+  32% { transform: scaleY(1.32); }
+  60% { transform: scaleY(.84); }
+  78% { transform: scaleY(1.04); }
+}
+
 .yusr-nudge {
   position: absolute;
   right: 62px;

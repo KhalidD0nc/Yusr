@@ -343,8 +343,13 @@ export function YusrWidget() {
         }}
       >
         {open ? <CloseIcon /> : (
-          <svg viewBox="0 0 32 32" aria-hidden="true">
-            <path d="M5 12v8M12 6v20M19 9v14M26 13v6" strokeWidth="3.5" />
+          <svg className="launcher-wave" viewBox="0 0 32 32" aria-hidden="true">
+            <g strokeWidth="3.5">
+              <path d="M5 12v8" />
+              <path d="M12 6v20" />
+              <path d="M19 9v14" />
+              <path d="M26 13v6" />
+            </g>
           </svg>
         )}
       </button>
