@@ -8,3 +8,4 @@ export { runTool, toolDefinitions, TOOLS, type RunToolResult } from "./lib/tools
 export { confirmUpgrade, type ConfirmResult } from "./lib/upgrade/confirm";
 export { resolveScenario } from "./lib/domain/fixtures";
 export { buildView, type DemoView, type LineView, type OrderView } from "./lib/view";
+export type { TurnError } from "./lib/turn";

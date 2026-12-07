@@ -19,8 +19,11 @@ const EXT_BY_MIME: Record<string, string> = {
   "audio/wav": "wav",
 };
 
-/** ElevenLabs Scribe. Sends the recording as-is; no transcoding. */
-export async function transcribe(audio: Blob): Promise<Transcript> {
+/**
+ * ElevenLabs Scribe. Sends the recording as-is; no transcoding.
+ * `langHint` comes from the UI's language buttons and stops misdetection on short phrases.
+ */
+export async function transcribe(audio: Blob, langHint: string | null = null): Promise<Transcript> {
   const apiKey = process.env.ELEVENLABS_API_KEY;
   if (!apiKey) throw new Error("ELEVENLABS_API_KEY is not set");
 
@@ -29,6 +32,7 @@ export async function transcribe(audio: Blob): Promise<Transcript> {
   form.append("file", audio, `turn.${EXT_BY_MIME[mime] ?? "webm"}`);
   form.append("model_id", STT_MODEL);
   form.append("tag_audio_events", "false");
+  if (langHint) form.append("language_code", langHint);
 
   const res = await fetch(STT_URL, {
     method: "POST",
