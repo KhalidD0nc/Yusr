@@ -385,7 +385,7 @@ export function YusrWidget() {
         <header className="yusr-header">
           <div className="yusr-identity">
             <img id="yusr-title" src="/yusr-logo.svg" alt="Yusr · يُسر" width="85" height="24" />
-            <small>Soob voice assistant</small>
+            <small>Yusr voice assistant</small>
           </div>
           {inCall && <LanguageSelect pinned={pinned} onChange={changeLanguage} detectedName={detectedName} />}
           <button ref={closeRef} className="panel-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
