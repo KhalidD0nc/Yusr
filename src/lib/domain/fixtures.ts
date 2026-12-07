@@ -1,3 +1,4 @@
+import type { PlanId } from "@/lib/catalog";
 import type { DemoState, EsimOrder, ScenarioName } from "./types";
 import { randomId } from "./ids";
 
@@ -26,6 +27,13 @@ export const SCENARIO_ALIASES: Record<string, ScenarioName> = {
   upgrade: "active_line_8gb",
 };
 
+/** A judge-button alias or a scenario name → the scenario to build, or null. */
+export function resolveScenario(name: unknown): ScenarioName | null {
+  if (typeof name !== "string") return null;
+  if (Object.hasOwn(SCENARIO_ALIASES, name)) return SCENARIO_ALIASES[name] ?? null;
+  return isScenarioName(name) ? name : null;
+}
+
 function makeOrder(ownerSessionId: string, now: Date, overrides: Partial<EsimOrder> = {}): EsimOrder {
   const ref = randomId("ORD");
   return {
@@ -47,7 +55,11 @@ function makeOrder(ownerSessionId: string, now: Date, overrides: Partial<EsimOrd
  * Builds a fresh state for a scenario. A new sessionId is minted every time so that
  * quotes and confirmations from an earlier run can never be replayed into the new one.
  */
-export function buildScenario(name: ScenarioName, now: Date = new Date()): DemoState {
+export function buildScenario(
+  name: ScenarioName,
+  now: Date = new Date(),
+  opts: { planId?: PlanId } = {},
+): DemoState {
   const sessionId = randomId("SES");
   const base: DemoState = {
     v: 1,
@@ -71,7 +83,8 @@ export function buildScenario(name: ScenarioName, now: Date = new Date()): DemoS
     case "empty":
       return base;
     case "ready_order":
-      return withOrder(makeOrder(sessionId, now));
+      // planId: the plan the visitor just "bought" on the plans page.
+      return withOrder(makeOrder(sessionId, now, opts.planId ? { planId: opts.planId } : {}));
     case "pending_verification":
       return withOrder(makeOrder(sessionId, now, { verification: "pending" }));
     case "expired_activation": {
