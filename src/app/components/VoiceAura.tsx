@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 
-export type VoicePhase = "idle" | "listening" | "thinking" | "speaking";
+export type VoicePhase = "idle" | "starting" | "listening" | "thinking" | "speaking";
 
 const CENTER = 50;
 const RADIUS = 34;

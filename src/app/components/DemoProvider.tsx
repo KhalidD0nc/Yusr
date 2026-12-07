@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import type { DemoView, PlanId } from "@/index";
 import { ApiError, getState, startScenario } from "../lib/api";
 import { turnErrorText } from "../lib/i18n";
@@ -10,6 +10,8 @@ interface DemoContext {
   setView: (view: DemoView) => void;
   open: boolean;
   setOpen: (open: boolean) => void;
+  openVoice: () => void;
+  startVoiceRef: RefObject<(() => void) | null>;
   /** Bumps when a new scenario starts, so the widget clears the old conversation. */
   threadKey: number;
   /** Starts a scenario; returns false (and shows a toast) on failure. */
@@ -32,6 +34,13 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const [toastText, setToastText] = useState("");
   const [toastShown, setToastShown] = useState(false);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startVoiceRef = useRef<(() => void) | null>(null);
+
+  const openVoice = useCallback(() => {
+    setOpen(true);
+    // Invoke the widget during the click so audio can unlock on iOS.
+    startVoiceRef.current?.();
+  }, []);
 
   const toast = useCallback((message: string) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
@@ -62,7 +71,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   );
 
   return (
-    <Ctx.Provider value={{ view, setView, open, setOpen, threadKey, start, toast }}>
+    <Ctx.Provider value={{ view, setView, open, setOpen, openVoice, startVoiceRef, threadKey, start, toast }}>
       {children}
       <div className={`toast${toastShown ? " show" : ""}`} role="status" aria-live="polite">
         {toastText}

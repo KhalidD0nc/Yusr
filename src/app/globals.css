@@ -291,10 +291,10 @@ button:disabled { cursor: default; }
   font-weight: 650;
 }
 .start-voice { min-height: 46px; color: #fff; background: var(--yusr-action); }
-.type-instead { color: var(--yusr-brand); background: none; }
+.type-instead { align-self: center; width: fit-content; margin-inline: auto; color: var(--yusr-muted); background: none; font-size: 13px; }
 .start-voice:hover { background: var(--yusr-brand); }
-.type-instead:hover { background: var(--yusr-tint); }
-.welcome-options { display: grid; gap: 4px; margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--yusr-line); }
+.type-instead:hover, .type-instead[aria-pressed="true"] { color: var(--yusr-brand); background: var(--yusr-tint); }
+.welcome-options { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--yusr-line); }
 
 .language-select {
   display: grid;
@@ -458,7 +458,7 @@ button:disabled { cursor: default; }
   font-size: 13px;
   font-weight: 650;
 }
-.yusr-widget :is(.voice-controls, .chat-toggle, .composer, .start-voice, .suggestions) svg {
+.yusr-widget :is(.voice-controls, .chat-toggle, .composer, .start-voice, .type-instead, .suggestions) svg {
   width: 17px;
   height: 17px;
   fill: none;
@@ -467,8 +467,8 @@ button:disabled { cursor: default; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.voice-controls button:hover, .voice-controls button[aria-pressed="true"] { color: var(--yusr-brand); background: var(--yusr-tint); }
-.voice-controls .mic-button { color: #fff; background: var(--yusr-action); }
+.voice-controls button:hover { color: var(--yusr-brand); background: var(--yusr-tint); }
+.voice-controls .mic-button { grid-column: 2; color: #fff; background: var(--yusr-action); }
 .voice-controls .mic-button:hover { color: #fff; background: var(--yusr-brand); }
 .voice-controls .mic-button:disabled { color: var(--yusr-muted); background: var(--yusr-tint); }
 
