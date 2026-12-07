@@ -23,9 +23,9 @@ interface Msg {
 const STATUS: Record<VoicePhase, [string, string?]> = {
   idle: ["Tap the mic to talk"],
   starting: ["Opening microphone…", "Allow microphone access if prompted."],
-  listening: ["I’m listening…", "Tap Send when you’re done."],
-  thinking: ["One moment…", "I’m working on your answer."],
-  speaking: ["Yusr is speaking", "You can interrupt at any time."],
+  listening: ["I’m listening…", "Tap the arrow to send."],
+  thinking: ["One moment…"],
+  speaking: ["Yusr is speaking"],
 };
 
 let nextId = 1;
@@ -311,6 +311,7 @@ export function YusrWidget() {
   const suggestionLang: Lang = pinned ?? "en";
   const suggestions = suggestionsFor(view);
   const [status, caption] = STATUS[phase];
+  const micLabel = phase === "listening" ? "Send recording" : phase === "speaking" ? "Interrupt" : "Talk";
   const detectedName = detected && ((LANGS as readonly string[]).includes(detected) ? LANG_NAME[detected as Lang] : detected);
   const latestReply = msgs.at(-1);
   const chatLabel = chatVisible
@@ -385,7 +386,7 @@ export function YusrWidget() {
         <header className="yusr-header">
           <div className="yusr-identity">
             <img id="yusr-title" src="/yusr-logo.svg" alt="Yusr · يُسر" width="85" height="24" />
-            <small>Yusr voice assistant</small>
+            {!inCall && <small>Yusr voice assistant</small>}
           </div>
           {inCall && <LanguageSelect pinned={pinned} onChange={changeLanguage} detectedName={detectedName} />}
           <button ref={closeRef} className="panel-close" type="button" aria-label="Close" onClick={() => setOpen(false)}>
@@ -452,32 +453,6 @@ export function YusrWidget() {
               ))}
             </div>
 
-            <button
-              type="button"
-              className="chat-toggle"
-              aria-expanded={chatVisible}
-              aria-controls="yusr-thread"
-              onClick={toggleChat}
-            >
-              <ChatIcon />
-              {chatLabel}
-            </button>
-
-            <div className="voice-controls">
-              <button
-                type="button"
-                className="mic-button"
-                disabled={phase === "starting" || phase === "thinking"}
-                onClick={onMic}
-              >
-                {phase === "listening" ? <SendIcon /> : phase === "speaking" ? <InterruptIcon /> : <MicIcon />}
-                {phase === "listening" ? "Send" : phase === "speaking" ? "Interrupt" : "Talk"}
-              </button>
-              <button type="button" onClick={endCall}>
-                <EndIcon />
-                End
-              </button>
-            </div>
             {typing && (
               <form className="composer" onSubmit={onSubmit}>
                 <input
@@ -495,10 +470,45 @@ export function YusrWidget() {
                 </button>
               </form>
             )}
-            <button className="type-instead" type="button" aria-pressed={typing} onClick={() => setTyping(!typing)}>
-              <KeyboardIcon />
-              Type your question
-            </button>
+
+            <div className="voice-controls">
+              <div className="secondary-controls">
+                <button
+                  type="button"
+                  className="chat-toggle"
+                  aria-label={chatLabel}
+                  title={chatLabel}
+                  aria-expanded={chatVisible}
+                  aria-controls="yusr-thread"
+                  onClick={toggleChat}
+                >
+                  <ChatIcon />
+                </button>
+                <button
+                  type="button"
+                  className="keyboard-toggle"
+                  aria-label="Type your question"
+                  title={typing ? "Hide keyboard" : "Type your question"}
+                  aria-pressed={typing}
+                  onClick={() => setTyping(!typing)}
+                >
+                  <KeyboardIcon />
+                </button>
+              </div>
+              <button
+                type="button"
+                className="mic-button"
+                aria-label={micLabel}
+                title={micLabel}
+                disabled={phase === "starting" || phase === "thinking"}
+                onClick={onMic}
+              >
+                {phase === "listening" ? <SendIcon /> : phase === "speaking" ? <InterruptIcon /> : <MicIcon />}
+              </button>
+              <button type="button" className="end-call" aria-label="End conversation" title="End conversation" onClick={endCall}>
+                <EndIcon />
+              </button>
+            </div>
           </div>
         )}
       </section>
@@ -509,6 +519,7 @@ export function YusrWidget() {
 /** "Yusr already knows": the session context, so the customer never repeats their order or number. */
 function KnownContext({ view }: { view: DemoView | null }) {
   if (!view || (!view.line && !view.order)) return null;
+  const verified = view.line || (view.order?.owned && view.order.verification === "verified");
   let text: string;
   if (view.line) {
     const p = view.line.plan;
@@ -521,11 +532,8 @@ function KnownContext({ view }: { view: DemoView | null }) {
   }
   return (
     <div className="known">
-      <span aria-hidden>✓</span>
-      <div>
-        <small>Yusr already knows</small>
-        <strong dir="ltr">{text}</strong>
-      </div>
+      {verified && <span aria-hidden>✓</span>}
+      <p dir="ltr">{text}</p>
     </div>
   );
 }
@@ -539,9 +547,11 @@ function LanguageSelect({
   onChange: (lang: Lang | null) => void;
   detectedName: string | null;
 }) {
+  const label = detectedName ?? (pinned ? LANG_NAME[pinned] : "Auto-detect");
   return (
-    <label className="language-select">
-      <span aria-live="polite">{detectedName ?? "Language"}</span>
+    <label className="language-select" title={detectedName ? `${detectedName} · Auto-detect` : label}>
+      <span aria-live="polite">{label}</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
       <select
         aria-label={detectedName ? `Language, ${detectedName} detected` : "Language"}
         value={pinned ?? ""}
