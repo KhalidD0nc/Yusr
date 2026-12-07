@@ -94,9 +94,9 @@ export function PlanGrid({ plans }: { plans: readonly Plan[] }) {
 }
 
 export function OpenYusrButton({ className, children }: { className?: string; children: ReactNode }) {
-  const { setOpen } = useDemo();
+  const { openVoice } = useDemo();
   return (
-    <button type="button" className={className} onClick={() => setOpen(true)}>
+    <button type="button" className={className} onClick={openVoice}>
       {children}
     </button>
   );

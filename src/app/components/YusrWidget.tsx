@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type FormEvent } from "react";
 import type { Card, DemoView } from "@/index";
 import { ApiError, confirmUpgrade, postTurn, type HistoryItem } from "../lib/api";
 import { MAX_RECORDING_MS, usePlayer, useRecorder } from "../lib/audio";
@@ -20,8 +20,9 @@ interface Msg {
   cards: Card[];
 }
 
-const STATUS: Record<VoicePhase, [string, string]> = {
-  idle: ["Tap the mic to talk", "Or type your question."],
+const STATUS: Record<VoicePhase, [string, string?]> = {
+  idle: ["Tap the mic to talk"],
+  starting: ["Opening microphone…", "Allow microphone access if prompted."],
   listening: ["I’m listening…", "Tap Send when you’re done."],
   thinking: ["One moment…", "I’m working on your answer."],
   speaking: ["Yusr is speaking", "You can interrupt at any time."],
@@ -41,7 +42,7 @@ function formatTime(s: number) {
 }
 
 export function YusrWidget() {
-  const { view, setView, open, setOpen, threadKey, toast } = useDemo();
+  const { view, setView, open, setOpen, openVoice, startVoiceRef, threadKey, toast } = useDemo();
   const [inCall, setInCall] = useState(false);
   const [phase, setPhase] = useState<VoicePhase>("idle");
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -60,11 +61,12 @@ export function YusrWidget() {
   const pinnedRef = useRef<Lang | null>(null);
   /** Bumped on reset/end so late responses from an old conversation are dropped. */
   const generation = useRef(0);
-  const starting = useRef(false);
+  const starting = useRef<{ cancelled: boolean } | null>(null);
   const recTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const composerRef = useRef<HTMLInputElement>(null);
   const wasOpen = useRef(false);
   const chatVisible = showChat || typing;
 
@@ -83,17 +85,22 @@ export function YusrWidget() {
     recTimer.current = null;
   };
 
-  const resetConversation = useCallback(() => {
-    generation.current++;
+  const cancelRecording = useCallback(() => {
+    if (starting.current) starting.current.cancelled = true;
     clearRecTimer();
     recorder.cancel();
+  }, [recorder]);
+
+  const resetConversation = useCallback(() => {
+    generation.current++;
+    cancelRecording();
     player.stop();
     setMsgs([]);
     setQuotes({});
     setPhase("idle");
     setShowChat(false);
     changeLanguage(null);
-  }, [recorder, player, changeLanguage]);
+  }, [cancelRecording, player, changeLanguage]);
 
   // A judge button or a plan purchase started a new scenario: the old conversation no longer applies.
   useEffect(() => {
@@ -116,10 +123,15 @@ export function YusrWidget() {
   }, [chatVisible, msgs, phase]);
 
   useEffect(() => {
-    if (open) closeRef.current?.focus();
-    else if (wasOpen.current) launcherRef.current?.focus();
+    const justOpened = open && !wasOpen.current;
+    if (!open && wasOpen.current) launcherRef.current?.focus();
     wasOpen.current = open;
-  }, [open]);
+    if (!open || (!justOpened && !typing)) return;
+
+    // Give the panel time to become focusable and the permission prompt time to release focus.
+    const frame = requestAnimationFrame(() => (composerRef.current ?? closeRef.current)?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [open, typing]);
 
   useEffect(() => {
     if (!open) return;
@@ -130,14 +142,13 @@ export function YusrWidget() {
     return () => document.removeEventListener("keydown", onKey);
   }, [open, setOpen]);
 
-  // Closing the panel drops a recording in progress.
+  // Closing the panel drops an active recording or a pending microphone request.
   useEffect(() => {
-    if (!open && phase === "listening") {
-      clearRecTimer();
-      recorder.cancel();
+    if (!open && (phase === "starting" || phase === "listening")) {
+      cancelRecording();
       setPhase("idle");
     }
-  }, [open, phase, recorder]);
+  }, [open, phase, cancelRecording]);
 
   const history = (): HistoryItem[] =>
     msgsRef.current
@@ -193,12 +204,22 @@ export function YusrWidget() {
 
   async function startListening() {
     if (starting.current) return;
-    starting.current = true;
+    const request = { cancelled: false };
+    starting.current = request;
+    setPhase("starting");
     setShowChat(false);
     setTyping(false);
     player.stop();
     try {
-      const ok = await recorder.start();
+      const ok = await recorder.start().catch(() => {
+        recorder.cancel();
+        return false;
+      });
+      // The browser can grant access after the panel closes or the conversation resets.
+      if (request.cancelled) {
+        recorder.cancel();
+        return;
+      }
       if (!ok) {
         setPhase("idle");
         setTyping(true);
@@ -208,7 +229,7 @@ export function YusrWidget() {
       setPhase("listening");
       recTimer.current = setTimeout(() => void finishListening(), MAX_RECORDING_MS);
     } finally {
-      starting.current = false;
+      starting.current = null;
     }
   }
 
@@ -219,11 +240,12 @@ export function YusrWidget() {
   }
 
   function startCall() {
-    player.unlock();
     setInCall(true);
     setNudge(false);
-    void startListening();
+    if (phase === "idle" || phase === "speaking") onMic();
   }
+
+  useImperativeHandle(startVoiceRef, () => startCall);
 
   function typeInstead() {
     player.unlock();
@@ -244,10 +266,7 @@ export function YusrWidget() {
     if (!text || phase === "thinking") return;
     player.unlock();
     player.stop();
-    if (phase === "listening") {
-      clearRecTimer();
-      recorder.cancel();
-    }
+    if (phase === "starting" || phase === "listening") cancelRecording();
     setInCall(true);
     setNudge(false);
     setShowChat(true);
@@ -334,12 +353,12 @@ export function YusrWidget() {
         ref={launcherRef}
         className="yusr-launcher"
         type="button"
-        aria-label={open ? "Close Yusr" : "Open Yusr assistant"}
+        aria-label={open ? "Close Yusr" : "Start talking to Yusr"}
         aria-expanded={open}
         aria-controls="yusr-panel"
         onClick={() => {
-          setOpen(!open);
-          setNudge(false);
+          if (open) setOpen(false);
+          else openVoice();
         }}
       >
         {open ? <CloseIcon /> : (
@@ -384,12 +403,13 @@ export function YusrWidget() {
               <MicIcon />
               Start talking
             </button>
-            <button className="type-instead" type="button" onClick={typeInstead}>
-              Type your question
-            </button>
             <div className="welcome-options">
               <Suggestions keys={suggestions} lang={suggestionLang} onPick={(t) => sendText(t, suggestionLang)} />
             </div>
+            <button className="type-instead" type="button" onClick={typeInstead}>
+              <KeyboardIcon />
+              Type your question
+            </button>
           </div>
         ) : (
           <div className="yusr-call" data-phase={phase} data-view={chatVisible ? "chat" : "voice"}>
@@ -397,7 +417,7 @@ export function YusrWidget() {
               <VoiceAura phase={phase} active={open} readLevel={player.readLevel} />
               <div className="call-status" aria-live="polite">
                 <strong>{status}</strong>
-                <small>{caption}</small>
+                {caption && <small>{caption}</small>}
               </div>
               {phase === "listening" && (
                 <time className="recording-time" dateTime={`PT${elapsed}S`}>{formatTime(elapsed)}</time>
@@ -432,9 +452,36 @@ export function YusrWidget() {
               ))}
             </div>
 
+            <button
+              type="button"
+              className="chat-toggle"
+              aria-expanded={chatVisible}
+              aria-controls="yusr-thread"
+              onClick={toggleChat}
+            >
+              <ChatIcon />
+              {chatLabel}
+            </button>
+
+            <div className="voice-controls">
+              <button
+                type="button"
+                className="mic-button"
+                disabled={phase === "starting" || phase === "thinking"}
+                onClick={onMic}
+              >
+                {phase === "listening" ? <SendIcon /> : phase === "speaking" ? <InterruptIcon /> : <MicIcon />}
+                {phase === "listening" ? "Send" : phase === "speaking" ? "Interrupt" : "Talk"}
+              </button>
+              <button type="button" onClick={endCall}>
+                <EndIcon />
+                End
+              </button>
+            </div>
             {typing && (
               <form className="composer" onSubmit={onSubmit}>
                 <input
+                  ref={composerRef}
                   aria-label="Type your question"
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
@@ -448,37 +495,10 @@ export function YusrWidget() {
                 </button>
               </form>
             )}
-
-            <button
-              type="button"
-              className="chat-toggle"
-              aria-expanded={chatVisible}
-              aria-controls="yusr-thread"
-              onClick={toggleChat}
-            >
-              <ChatIcon />
-              {chatLabel}
+            <button className="type-instead" type="button" aria-pressed={typing} onClick={() => setTyping(!typing)}>
+              <KeyboardIcon />
+              Type your question
             </button>
-
-            <div className="voice-controls">
-              <button type="button" aria-pressed={typing} onClick={() => setTyping(!typing)}>
-                <KeyboardIcon />
-                Type
-              </button>
-              <button
-                type="button"
-                className="mic-button"
-                disabled={phase === "thinking"}
-                onClick={onMic}
-              >
-                {phase === "listening" ? <SendIcon /> : phase === "speaking" ? <InterruptIcon /> : <MicIcon />}
-                {phase === "listening" ? "Send" : phase === "speaking" ? "Interrupt" : "Talk"}
-              </button>
-              <button type="button" onClick={endCall}>
-                <EndIcon />
-                End
-              </button>
-            </div>
           </div>
         )}
       </section>
