@@ -22,7 +22,7 @@
 ```mermaid
 flowchart TD
     Voice["طلب صوتي"] --> STT["تفريغ الصوت · ElevenLabs Scribe"]
-    Text["طلب مكتوب"] --> Turn["وكيل يُسر · OpenRouter"]
+    Text["طلب مكتوب"] --> Turn["وكيل يُسر"]
     STT --> Turn
     Turn <-->|استعلام وتنفيذ محاكى| Tools["أدوات الديمو · الكتالوج وحالة الطلب والخط"]
     Turn --> Reply["رد مكتوب وبطاقة نتيجة عند الحاجة"]
@@ -47,7 +47,7 @@ npm ci
 cp .env.example .env.local
 ```
 
-اضبط `SESSION_SECRET` بقيمة يولّدها `openssl rand -base64 32` وأضف مفتاحَي `OPENROUTER_API_KEY` و`ELEVENLABS_API_KEY` إلى `.env.local`.
+اضبط `SESSION_SECRET` بقيمة يولّدها `openssl rand -base64 32`، ثم عبّئ مفتاحَي API في `.env.local` حسب [ملف الإعدادات النموذجي](.env.example).
 
 ```bash
 npm run dev
